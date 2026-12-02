@@ -71,7 +71,7 @@ const EXPLICIT: Record<string, string> = {
   // ── FinOps & Sustainability ──
   "dynatrace.biz.carbon": "FinOps & Sustainability",
   // ── Software Delivery ──
-  "dynatrace.sitereliabilityguardian": "Software Delivery",
+  "dynatrace.site.reliability.guardian": "Software Delivery",
   "dynatrace.releases": "Software Delivery",
   "dynatrace.dora": "Software Delivery",
   "dynatrace.pipeline.observability": "Software Delivery",
@@ -134,7 +134,7 @@ const SHARED: Record<string, string[]> = {
   "dynatrace.fleet.management": ["Infrastructure Observability"],
   "dynatrace.storage.management": ["Log Analytics"],
   "dynatrace.openpipeline": ["Platform Governance"],
-  "dynatrace.sitereliabilityguardian": ["Application Observability"],
+  "dynatrace.site.reliability.guardian": ["Application Observability"],
 };
 
 /** Apps with no primary capability: they never feed one capability's adoption

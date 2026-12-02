@@ -40,7 +40,7 @@ import { ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, DynatraceIntelligenceSi
 import { gapFor, runGap } from "../data/criterionGaps";
 import { scoreBand, SCORE_BANDS } from "../utils/colors";
 import { CRITERION_IMPORTANCE } from "../data/criterionImportance";
-import { CRITERION_ACTIONS } from "../remediationActions";
+import { CRITERION_ACTIONS, appFor } from "../remediationActions";
 import { useTr, useLang, tr, criterionText, bandWord, localeTag, windowWords, type PulseLang } from "../i18n/lang";
 import { getInventoryWindowHours } from "../hooks/useCoverageData";
 
@@ -99,6 +99,28 @@ export const StateMark: React.FC<{ state: keyof typeof STATE_META; label?: boole
   return label
     ? <HealthIndicator status={m.status}><HealthIndicator.Label>{word}</HealthIndicator.Label></HealthIndicator>
     : <HealthIndicator status={m.status} aria-label={word} />;
+};
+
+/** The app a recommendation is carried out in (the owner: "sempre que alguma recomendação depender de acesso a um app,
+ *  deixar claro isso e prover link"): its name as a link that opens it in a new tab, and a plain warning when the
+ *  registry says the user cannot open it. */
+export const RequiredApp: React.FC<{ appId: string; bare?: boolean }> = ({ appId, bare = false }) => {
+  const t = useTr();
+  const appName = useAppNames();
+  const installed = useInstalledApps();
+  // An empty list means the registry has not answered (or failed): no warning then, never a false one.
+  const unavailable = installed.length > 0 && !installed.includes(appId);
+  return (
+    <Flex gap={4} alignItems="center" flexWrap="wrap" data-testid={`required-app-${appId}`}>
+      {!bare && <Text textStyle="small">{t("Done in the app", "Feito no app", "Se hace en la app")}</Text>}
+      <Text textStyle="small"><AppLink appId={appId}>{appName(appId)}</AppLink></Text>
+      {unavailable && (
+        <Text textStyle="small" style={{ color: Colors.Text.Warning.Default }}>
+          {t("· not available to your user: ask an administrator for access", "· não disponível para o seu usuário: peça acesso a um administrador", "· no disponible para tu usuario: pide acceso a un administrador")}
+        </Text>
+      )}
+    </Flex>
+  );
 };
 
 /** An app's name as a link to the official app, opened in a new tab so the
@@ -434,6 +456,7 @@ const ActionList: React.FC<{ cap: CapabilityResult; ctx: ReportContext; tier?: s
                       )}
                     </Flex>
                   )}
+                  {appFor(r.id) && <RequiredApp appId={appFor(r.id)!} />}
                   <Flex gap={8} alignItems="center" flexWrap="wrap">
                     <Button size="condensed" variant="emphasized" color="primary" onClick={() => askAssist(r)}><Button.Prefix><DynatraceIntelligenceSignetIcon /></Button.Prefix>{tr("Ask Assist how to fix", "Perguntar ao Assist como corrigir", "Preguntar a Assist cómo corregir")}</Button>
                     <Button size="condensed" onClick={() => openQuery(r)}>{tr("Open the query in a notebook", "Abrir a consulta em um notebook", "Abrir la consulta en un notebook")}</Button>

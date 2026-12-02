@@ -170,6 +170,9 @@ export const CRITERION_ACTIONS: Record<string, RemediationAction> = {
   g17: { action: "Keep a masking preset on the recording of every application with Session Replay, and allow individual elements only where the content is known to be harmless.", docUrl: "https://docs.dynatrace.com/docs/manage/data-privacy-and-security", docLabel: "Data privacy and security" },
   g18: { action: "Create buckets for the data with its own retention need, such as audit, security or short-lived debug data, and route records to them in OpenPipeline.", docUrl: "https://docs.dynatrace.com/docs/platform/grail/organize-data", docLabel: "Organize data in Grail" },
   g19: { action: "Give the audit events a destination: a dashboard or a scheduled review of who changed settings, tokens and access.", docUrl: "https://docs.dynatrace.com/docs/manage/data-privacy-and-security", docLabel: "Data privacy and security" },
+  g20: { action: "Replace classic access tokens with platform tokens owned by service users, each with an expiration date, only the scopes its integration needs and only the environments it calls. Review the classic tokens left: upgrade the ones used in the last 30 days first, find the owner of the ones used 30 to 180 days ago, and disable, then delete, the ones never used. In Account Management, add an IP allowlist so the web UI and the platform APIs answer only from the company's address ranges.", docUrl: "https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/upgrade-to-platform-tokens", docLabel: "Upgrade to platform tokens" },
+  g21: { action: "In Settings > Storage Management, set a default DQL query guardrail: a scan limit in GB for every query of users without a guardrail of their own.", docUrl: "https://docs.dynatrace.com/docs/whats-new/preview-releases", docLabel: "DQL query guardrails (preview)" },
+  g22: { action: "Add a guardrail with a higher scan limit for the IAM groups that analyse large volumes, and keep the default for everyone else.", docUrl: "https://docs.dynatrace.com/docs/whats-new/preview-releases", docLabel: "DQL query guardrails (preview)" },
   l18: { action: "Create a log pipeline in OpenPipeline for the main log sources: mask sensitive fields, drop noise and route records to the right bucket.", docUrl: "https://docs.dynatrace.com/docs/platform/openpipeline", docLabel: "OpenPipeline" },
   s16: { action: "Give Davis the context to assess each vulnerability: monitor the affected process groups full-stack, together with the databases they call, so reachable data assets and exposure are known.", docUrl: "https://docs.dynatrace.com/docs/secure/application-security", docLabel: "Application Security" },
   ai19: { action: "Record gen_ai.response.model on every AI span, following the OpenTelemetry GenAI semantic conventions.", docUrl: "https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability", docLabel: "AI Observability" },
@@ -188,3 +191,39 @@ const DEFAULTS: Record<string, RemediationAction> = { ...CRITERION_ACTIONS };
 
 /** The catalog's own action for a criterion, whatever override is active. */
 export const defaultAction = (id: string): RemediationAction | undefined => DEFAULTS[id];
+
+/**
+ * The Dynatrace app where each recommendation is carried out (the owner: "sempre que alguma recomendação depender de
+ * acesso a um app, deixar claro isso e prover link"). Every id was checked in the AppEngine registry of a real
+ * environment on 2026-11-25. A criterion that is not here is done outside Dynatrace (instrumenting code, the CI/CD
+ * pipeline, the cloud provider) or in account management: it keeps its documentation link only.
+ */
+export const CRITERION_APPS: Record<string, string> = {
+  ...Object.fromEntries(["i30", "i31", "i32", "a18", "i29", "g2"].map((id) => [id, "dynatrace.fleet.management"])),
+  ...Object.fromEntries(["i33", "i7", "i12", "i19", "i20", "i21", "l8"].map((id) => [id, "dynatrace.kubernetes"])),
+  ...Object.fromEntries(["i27", "i28"].map((id) => [id, "dynatrace.extensions.manager"])),
+  ...Object.fromEntries(["i4"].map((id) => [id, "dynatrace.infraops"])),
+  ...Object.fromEntries(["i9", "g11", "g12"].map((id) => [id, "dynatrace.davis.anomalydetection"])),
+  ...Object.fromEntries(["i10", "i13", "i15", "i16", "i17"].map((id) => [id, "dynatrace.clouds"])),
+  ...Object.fromEntries(["i14", "l12", "l18", "g14"].map((id) => [id, "dynatrace.openpipeline"])),
+  ...Object.fromEntries(["i23", "a14", "d12", "ai15", "b9", "sd11"].map((id) => [id, "dynatrace.davis.problems"])),
+  ...Object.fromEntries(["i24", "a15", "d13", "ai16", "b10", "sd12", "g5", "g6", "g8", "i25", "d14", "t13", "sd14", "ai14"].map((id) => [id, "dynatrace.automations"])),
+  ...Object.fromEntries(["i2", "i3", "i5", "i6", "i8", "a2", "a5", "a6", "a7", "a8", "a9", "a13", "a12", "l1", "l2", "l4", "l5", "l14", "l15", "s13", "s1", "s11", "g15", "g21", "g22"].map((id) => [id, "dynatrace.settings"])),
+  ...Object.fromEntries(["a11"].map((id) => [id, "dynatrace.services"])),
+  ...Object.fromEntries(["sd10"].map((id) => [id, "dynatrace.ownership"])),
+  ...Object.fromEntries(["d16", "d1", "d2", "d3", "d4", "d5", "d6", "g16", "g17"].map((id) => [id, "dynatrace.classic.web"])),
+  ...Object.fromEntries(["d9"].map((id) => [id, "dynatrace.classic.mobile"])),
+  ...Object.fromEntries(["d7", "d8", "d10", "d11"].map((id) => [id, "dynatrace.synthetic"])),
+  ...Object.fromEntries(["l11", "g18"].map((id) => [id, "dynatrace.storage.management"])),
+  ...Object.fromEntries(["s12"].map((id) => [id, "dynatrace.security.posturemanagement"])),
+  ...Object.fromEntries(["s16"].map((id) => [id, "dynatrace.security.vulnerabilities"])),
+  ...Object.fromEntries(["s2", "t4", "t12", "f1"].map((id) => [id, "dynatrace.hub"])),
+  ...Object.fromEntries(["sd13"].map((id) => [id, "dynatrace.site.reliability.guardian"])),
+  ...Object.fromEntries(["g10"].map((id) => [id, "dynatrace.service.level.objectives"])),
+  ...Object.fromEntries(["g20"].map((id) => [id, "dynatrace.classic.tokens"])),
+  ...Object.fromEntries(["i26", "a16", "d15", "l17", "s14", "t14", "b11", "g9", "ai12"].map((id) => [id, "dynatrace.davis.copilot"])),
+  ...Object.fromEntries(["f2", "f3", "f5", "f6", "f7", "f8"].map((id) => [id, "dynatrace.biz.carbon"])),
+};
+
+/** The app a criterion's recommendation needs, if any. */
+export const appFor = (id: string): string | undefined => CRITERION_APPS[id];

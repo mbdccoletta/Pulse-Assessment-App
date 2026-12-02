@@ -686,6 +686,21 @@ export const PT: Record<string, CriterionText> = {
     description: "Pessoas que consultaram os eventos de auditoria da plataforma nos últimos 30 dias. Os eventos de auditoria são sempre gravados; aqui conta se alguém olha para eles.",
     action: "Dê um destino aos eventos de auditoria: um dashboard ou uma revisão agendada de quem alterou configurações, tokens e acessos.",
   },
+  g20: {
+    label: "Tokens em uso que são platform tokens",
+    description: "Percentual dos tokens de acesso que chamaram as APIs da plataforma nos últimos 7 dias que são platform tokens, com data de expiração e limitáveis a um ambiente, em vez de classic access tokens. Lido dos eventos de auditoria da plataforma; nenhum token é listado.",
+    action: "Substitua os classic access tokens por platform tokens de usuários de serviço, cada um com data de expiração, só os escopos que a integração precisa e só os ambientes que ela chama. Revise os classic tokens restantes: migre primeiro os usados nos últimos 30 dias, encontre o responsável pelos usados entre 30 e 180 dias atrás e desative, depois apague, os nunca usados. No Account Management, configure uma IP allowlist para que a interface web e as APIs da plataforma respondam só a partir das faixas de endereço da empresa.",
+  },
+  g21: {
+    label: "Guardrail padrão de consultas DQL",
+    description: "Um limite de varredura vale para toda consulta DQL de usuários sem guardrail próprio, para que uma consulta não leia um volume ilimitado de dados (DQL query guardrails, SaaS 1.351+). Lido das configurações, sem varredura de dados.",
+    action: "Em Settings > Storage Management, defina um DQL query guardrail padrão: um limite de varredura em GB para toda consulta de usuários sem guardrail próprio.",
+  },
+  g22: {
+    label: "Guardrails de consultas DQL por grupo",
+    description: "Limites de varredura definidos para grupos IAM específicos, para que os grupos que precisam de consultas maiores as tenham e os demais fiquem com o padrão. Lido das configurações, sem varredura de dados.",
+    action: "Adicione um guardrail com limite de varredura maior para os grupos IAM que analisam grandes volumes e mantenha o padrão para os demais.",
+  },
   f1: {
     label: "Cálculo de custo e carbono em execução",
     description: "Workflows que executaram o cálculo do Cost & Carbon Optimization nas últimas 24h.",

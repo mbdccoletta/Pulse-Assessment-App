@@ -4,6 +4,14 @@ All notable changes to the Pulse Assessment app are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.0.24] — 2026-12-01
+
+### Added
+- **Token and query governance** in Platform Governance, read with the scopes Pulse already has; no token, owner or address is listed anywhere.
+  - "Tokens in use that are platform tokens": share of the access tokens that called the platform's APIs in the last 7 days that are platform tokens (expiring, limitable to one environment) instead of classic access tokens, from the audit events. Its recommendation carries Dynatrace's token review (upgrade tokens used in the last 30 days first, find the owner of those used 30–180 days ago, disable then delete the unused) and the IP allowlist in Account Management.
+  - "Default DQL query guardrail" and "DQL query guardrails per group" (preview, SaaS 1.351+), from settings at no scan cost.
+- The token list, platform tokens and the IP allowlist are only readable with an account credential; Pulse never holds one, so they stay recommendations, not measured criteria.
+
 ## [3.0.23] — 2026-11-24
 
 ### Fixed

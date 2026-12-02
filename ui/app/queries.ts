@@ -1084,6 +1084,31 @@ export const CAPABILITIES: CapabilityDef[] = [
         denominatorConstant: 1,
         thresholds: [{ min: 100 }],
       },
+      // Token governance reads only what the platform already records about its own API (audit events) and the
+      // environment's settings, with the scopes Pulse already has. It never lists a token, an owner or an address:
+      // the counts are distinct token ids, read and dropped in Grail. The token list itself, platform tokens and the
+      // IP allowlist live in Account Management and need an account credential, which Pulse never holds.
+      {
+        id: "g20", label: "Tokens in use that are platform tokens (%)",
+        description: "Share of the access tokens that called the platform's APIs in the last 7 days that are platform tokens, which carry an expiration date and can be limited to one environment, instead of classic access tokens. Read from the platform's audit events; no token is listed.",
+        query: "fetch dt.system.events, from:now()-7d | filter event.kind == \"AUDIT_EVENT\" and authentication.type == \"TOKEN\" | filter startsWith(authentication.token, \"dt0s\") | summarize count = countDistinct(authentication.token)",
+        queryB: "fetch dt.system.events, from:now()-7d | filter event.kind == \"AUDIT_EVENT\" and authentication.type == \"TOKEN\" | filter isNotNull(authentication.token) | summarize count = countDistinct(authentication.token)",
+        thresholds: [{ min: 100 }],
+      },
+      {
+        id: "g21", label: "Default DQL query guardrail",
+        description: "A scan limit applies to every DQL query of users with no guardrail of their own, so one query cannot read an unbounded volume of data (DQL query guardrails, SaaS 1.351+). Read from settings, which scans no data.",
+        query: "settings:count builtin:storage.query.guardrail-default",
+        denominatorConstant: 1,
+        thresholds: [{ min: 100 }],
+      },
+      {
+        id: "g22", label: "DQL query guardrails per group",
+        description: "Scan limits set for specific IAM groups, so the groups that need larger queries get them and everyone else keeps the default. Read from settings, which scans no data.",
+        query: "settings:count builtin:storage.query.guardrail",
+        denominatorConstant: 1,
+        thresholds: [{ min: 100 }],
+      },
     ],
   },
   {
