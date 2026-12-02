@@ -27,10 +27,11 @@ import { passLine } from "../passLine";
 import { useAppNames } from "../hooks/useAppNames";
 import { ADOPTION_FULL_RATE, gainIfMet } from "../pulseScore";
 import { scoreBand } from "../utils/colors";
-import { CRITERION_ACTIONS } from "../remediationActions";
-import { AppLink, ScoreGauge, BAND_THRESHOLDS, Panel, StateMark, TIERS, TierMeter, TrendChart, VerdictChip, pctFormat } from "./CapabilityDetailPage";
+import { CRITERION_ACTIONS, appFor } from "../remediationActions";
+import { DECLARED_IDS } from "../data/declarations";
+import { AppLink, RequiredApp, ScoreGauge, BAND_THRESHOLDS, Panel, StateMark, TIERS, TierMeter, TrendChart, VerdictChip, pctFormat } from "./CapabilityDetailPage";
 import type { TierKey } from "./CapabilityDetailPage";
-import { bandWord, criterionText, localeTag, useLang, useTr, type PulseLang } from "../i18n/lang";
+import { bandWord, criterionText, localeTag, tr, useLang, useTr, type PulseLang } from "../i18n/lang";
 
 const MONO = Typography.Code.Small.Default.Family;
 const FAIL = Colors.Charts.Status.Critical.Default;
@@ -46,6 +47,9 @@ const isFail = (r: Row) => !r.notAssessed && !r.error && r.points <= 0;
 const cleanName = (r: Row) => r.label.replace(/\s*\(%\)\s*$/, "");
 
 function reading(r: Row, lang: PulseLang): string {
+  if (DECLARED_IDS.has(r.id)) return (r.count ?? 0) > 0
+    ? tr(lang, "Declared", "Declarado", "Declarado")
+    : tr(lang, "Not declared → Declared", "Não declarado → Declarado", "No declarado → Declarado");
   if (r.count != null) return `${r.count.toLocaleString(localeTag(lang))} → ≥1`;
   const nums = (r.thresholds.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
   const floor = nums.length ? passLine(nums) : null;
@@ -110,6 +114,11 @@ export const ExecutiveSummary: React.FC<Props> = ({ capabilities, totalScore, hi
       <DataTable.DefaultCell><Link onClick={() => open(rowData.c)}>{rowData.c.name}</Link></DataTable.DefaultCell>
     ) },
     { id: "reading", header: tr("Value and target", "Valor e meta", "Valor y objetivo"), width: 170, accessor: (t: Todo) => reading(t.r, lang) },
+    // The app the recommendation is carried out in, opened in a new tab (the owner: make every app dependency clear, with its link).
+    { id: "app", header: tr("App", "App", "App"), minWidth: 170, autoWidth: true, accessor: (t: Todo) => appFor(t.r.id) ?? "", cell: ({ rowData }: { rowData: Todo }) => {
+      const app = appFor(rowData.r.id);
+      return <DataTable.DefaultCell>{app ? <RequiredApp appId={app} bare /> : <Text>—</Text>}</DataTable.DefaultCell>;
+    } },
     { id: "gain", header: tr("Gain", "Ganho", "Ganancia"), width: 80, alignment: "right" as const, disableSorting: true, accessor: (t: Todo) => (t.gain > 0 ? raises : noEffect), cell: ({ rowData }: { rowData: Todo }) => (
       <DataTable.DefaultCell>
         <Flex justifyContent="flex-end" role="img" aria-label={rowData.gain > 0 ? raises : noEffect} title={rowData.gain > 0 ? raises : noEffect}

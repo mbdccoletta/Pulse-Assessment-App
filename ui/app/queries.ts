@@ -7,6 +7,9 @@
 //                              constant 1 a presence check (is there any?)
 //   settings:count, slos:count a configuration count, read from the settings
 //                              API or the SLO service (no Grail scan)
+//   declared:<key>             a control an administrator declared in Pulse,
+//                              for what Pulse cannot read without an account
+//                              credential (data/declarations.ts)
 //
 // OTel-inclusive: queries detect data from OneAgent, OpenTelemetry,
 // and any other ingest source. No OneAgent-specific filters.
@@ -1081,6 +1084,38 @@ export const CAPABILITIES: CapabilityDef[] = [
         id: "g19", label: "Audit trail consulted",
         description: "People who queried the platform's audit events in the last 30 days. Audit events are always recorded; this counts whether anyone looks at them.",
         query: "fetch dt.system.events, from:now()-30d | filter event.kind == \"QUERY_EXECUTION_EVENT\" | filter isNotNull(user.email) and not(contains(user.email, \"heimdall.dynatrace.com\")) and not(endsWith(user.email, \"@dynatrace.com\")) | filter contains(query_string, \"AUDIT_EVENT\") | summarize count = countDistinct(user.email)",
+        denominatorConstant: 1,
+        thresholds: [{ min: 100 }],
+      },
+      // Token governance reads only what the platform already records about its own API (audit events) and the
+      // environment's settings, with the scopes Pulse already has. It never lists a token, an owner or an address:
+      // the counts are distinct token ids, read and dropped in Grail. The token list itself, platform tokens and the
+      // IP allowlist live in Account Management and need an account credential, which Pulse never holds.
+      {
+        id: "g20", label: "Tokens in use that are platform tokens (%)",
+        description: "Share of the access tokens that called the platform's APIs in the last 7 days that are platform tokens, which carry an expiration date and can be limited to one environment, instead of classic access tokens. Read from the platform's audit events; no token is listed.",
+        query: "fetch dt.system.events, from:now()-7d | filter event.kind == \"AUDIT_EVENT\" and authentication.type == \"TOKEN\" | filter startsWith(authentication.token, \"dt0s\") | summarize count = countDistinct(authentication.token)",
+        queryB: "fetch dt.system.events, from:now()-7d | filter event.kind == \"AUDIT_EVENT\" and authentication.type == \"TOKEN\" | filter isNotNull(authentication.token) | summarize count = countDistinct(authentication.token)",
+        thresholds: [{ min: 100 }],
+      },
+      {
+        id: "g23", label: "IP allowlist enabled (declared)",
+        description: "The environment's web UI and platform APIs answer only from the company's address ranges, as an administrator declared in Pulse. The IP allowlist is configured in Account Management, which Pulse cannot read without an account credential; until it is declared the criterion is not met.",
+        query: "declared:ipAllowlist",
+        denominatorConstant: 1,
+        thresholds: [{ min: 100 }],
+      },
+      {
+        id: "g21", label: "Default DQL query guardrail",
+        description: "A scan limit applies to every DQL query of users with no guardrail of their own, so one query cannot read an unbounded volume of data (DQL query guardrails, SaaS 1.351+). Read from settings, which scans no data.",
+        query: "settings:count builtin:storage.query.guardrail-default",
+        denominatorConstant: 1,
+        thresholds: [{ min: 100 }],
+      },
+      {
+        id: "g22", label: "DQL query guardrails per group",
+        description: "Scan limits set for specific IAM groups, so the groups that need larger queries get them and everyone else keeps the default. Read from settings, which scans no data.",
+        query: "settings:count builtin:storage.query.guardrail",
         denominatorConstant: 1,
         thresholds: [{ min: 100 }],
       },

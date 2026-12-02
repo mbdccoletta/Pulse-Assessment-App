@@ -1067,7 +1067,7 @@ export function buildRawData(input: ReportInput) {
             partialRead: !!r.partial,
             // "dql" for a DQL query; "configuration" when the value is a count of
             // settings objects or SLOs, which is not something to run in a notebook.
-            source: /^(settings:count|slos:count)/.test(r.query) ? "configuration" : "dql",
+            source: /^declared:/.test(r.query) ? "declaration" : /^(settings:count|slos:count)/.test(r.query) ? "configuration" : "dql",
             dql: r.query,
           };
         }),

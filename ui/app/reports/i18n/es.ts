@@ -686,6 +686,26 @@ export const ES: Record<string, CriterionText> = {
     description: "Personas que consultaron los eventos de auditoría de la plataforma en los últimos 30 días. Los eventos de auditoría siempre se registran; aquí cuenta si alguien los revisa.",
     action: "Dé un destino a los eventos de auditoría: un dashboard o una revisión programada de quién cambió configuraciones, tokens y accesos.",
   },
+  g20: {
+    label: "Tokens en uso que son platform tokens",
+    description: "Porcentaje de los tokens de acceso que llamaron a las APIs de la plataforma en los últimos 7 días que son platform tokens, con fecha de expiración y limitables a un entorno, en lugar de classic access tokens. Leído de los eventos de auditoría de la plataforma; no se lista ningún token.",
+    action: "Sustituya los classic access tokens por platform tokens de usuarios de servicio, cada uno con fecha de expiración, solo los scopes que su integración necesita y solo los entornos que llama. Revise los classic tokens restantes: actualice primero los usados en los últimos 30 días, busque al responsable de los usados hace 30 a 180 días y desactive, y luego elimine, los nunca usados.",
+  },
+  g23: {
+    label: "IP allowlist activa (declarada)",
+    description: "La interfaz web y las APIs de la plataforma del entorno responden solo desde los rangos de direcciones de la empresa, según lo declaró un administrador en Pulse. La IP allowlist se configura en Account Management, que Pulse no lee sin una credencial de cuenta; mientras no se declare, el criterio no se cumple.",
+    action: "En Account Management > Settings > Environments, abra la pestaña IP allowlist del entorno, agregue los rangos de direcciones de la empresa (IPv4 CIDR, hasta 50) y actívela. Luego declárela en Pulse, para que esta evaluación sepa que está vigente.",
+  },
+  g21: {
+    label: "Guardrail de consultas DQL predeterminado",
+    description: "Un límite de escaneo se aplica a toda consulta DQL de usuarios sin guardrail propio, para que una consulta no pueda leer un volumen ilimitado de datos (DQL query guardrails, SaaS 1.351+). Leído de la configuración, sin escanear datos.",
+    action: "En Settings > Storage Management, defina un DQL query guardrail predeterminado: un límite de escaneo en GB para toda consulta de usuarios sin guardrail propio.",
+  },
+  g22: {
+    label: "Guardrails de consultas DQL por grupo",
+    description: "Límites de escaneo definidos para grupos IAM específicos, para que los grupos que necesitan consultas mayores las tengan y los demás mantengan el predeterminado. Leído de la configuración, sin escanear datos.",
+    action: "Agregue un guardrail con un límite de escaneo mayor para los grupos IAM que analizan grandes volúmenes y mantenga el predeterminado para los demás.",
+  },
   f1: {
     label: "Cálculo de costo y carbono en ejecución",
     description: "Workflows que ejecutaron el cálculo de Cost & Carbon Optimization en las últimas 24 h.",
