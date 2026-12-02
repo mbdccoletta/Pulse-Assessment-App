@@ -5,6 +5,7 @@ import { getEnvironmentUrl } from "@dynatrace-sdk/app-environment";
 import { sharedScanFor } from "../shared-scans";
 import { CAPABILITIES, type CapabilityDef, type Threshold } from "../queries";
 import { ESTATE_CRITERIA } from "../data/estateTarget";
+import { readDeclared } from "../data/declarations";
 const ESTATE_IDS = new Set<string>(ESTATE_CRITERIA);
 /** Criteria that scale coverage of other capabilities instead of counting in their own share met. */
 const COVERAGE_SCALE_IDS = new Set<string>(["a18"]);
@@ -346,8 +347,13 @@ async function countSlos(): Promise<DqlResult> {
   return { value: Math.max(0, classic) + Math.max(0, platform), ...none };
 }
 
+/** "declared:<key>": a control an administrator declared in Pulse (data/declarations.ts). No Grail scan. */
+const DECLARED = /^declared:(\w+)$/;
+
 async function executeDql(query: string): Promise<DqlResult> {
   if (query.trim() === "slos:count") return countSlos();
+  const declared = DECLARED.exec(query.trim());
+  if (declared) return { value: await readDeclared(declared[1]), scannedBytes: 0, scannedRecords: 0, scannedDataPoints: 0 };
   const settings = SETTINGS_COUNT.exec(query.trim());
   if (settings) return countSettings(settings[1], settings[2]);
   try {
@@ -564,7 +570,7 @@ async function executeAllUnique(
       // the cost rules change how a criterion executes (window, sampling),
       // a value cached under the old rules must not be served as current.
       // Configuration reads cost nothing and must be current: never cached.
-      const isConfig = /^(settings:count\b|slos:count$)/.test(originalQ.trim());
+      const isConfig = /^(settings:count\b|slos:count$|declared:)/.test(originalQ.trim());
       const cached = isConfig ? undefined : persistentCache?.get(windowKey(scaleQuery(originalQ, tier)), tier);
       if (cached) {
         cache.set(originalQ, cached.v);

@@ -689,7 +689,12 @@ export const PT: Record<string, CriterionText> = {
   g20: {
     label: "Tokens em uso que são platform tokens",
     description: "Percentual dos tokens de acesso que chamaram as APIs da plataforma nos últimos 7 dias que são platform tokens, com data de expiração e limitáveis a um ambiente, em vez de classic access tokens. Lido dos eventos de auditoria da plataforma; nenhum token é listado.",
-    action: "Substitua os classic access tokens por platform tokens de usuários de serviço, cada um com data de expiração, só os escopos que a integração precisa e só os ambientes que ela chama. Revise os classic tokens restantes: migre primeiro os usados nos últimos 30 dias, encontre o responsável pelos usados entre 30 e 180 dias atrás e desative, depois apague, os nunca usados. No Account Management, configure uma IP allowlist para que a interface web e as APIs da plataforma respondam só a partir das faixas de endereço da empresa.",
+    action: "Substitua os classic access tokens por platform tokens de usuários de serviço, cada um com data de expiração, só os escopos que a integração precisa e só os ambientes que ela chama. Revise os classic tokens restantes: migre primeiro os usados nos últimos 30 dias, encontre o responsável pelos usados entre 30 e 180 dias atrás e desative, depois apague, os nunca usados.",
+  },
+  g23: {
+    label: "IP allowlist ativa (declarada)",
+    description: "A interface web e as APIs da plataforma do ambiente respondem só a partir das faixas de endereço da empresa, conforme um administrador declarou no Pulse. A IP allowlist é configurada no Account Management, que o Pulse não lê sem uma credencial de conta; enquanto não for declarada, o critério não é atendido.",
+    action: "Em Account Management > Settings > Environments, abra a aba IP allowlist do ambiente, adicione as faixas de endereço da empresa (IPv4 CIDR, até 50) e ative. Depois declare no Pulse, para que esta avaliação saiba que está em vigor.",
   },
   g21: {
     label: "Guardrail padrão de consultas DQL",

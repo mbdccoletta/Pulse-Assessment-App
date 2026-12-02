@@ -16,7 +16,7 @@ import Typography from "@dynatrace/strato-design-tokens/typography";
 import { Button } from "@dynatrace/strato-components/buttons";
 import { showToast } from "@dynatrace/strato-components/notifications";
 import { loadFinOpsData } from "../finopsData";
-import { ExternalLink, Heading, Text } from "@dynatrace/strato-components/typography";
+import { ExternalLink, Heading, Link, Text } from "@dynatrace/strato-components/typography";
 import { Flex, Surface, Grid } from "@dynatrace/strato-components/layouts";
 import { Chip, EmptyState, HealthIndicator, InformationOverlay, SkeletonText, Accordion } from "@dynatrace/strato-components/content";
 import { Breadcrumbs } from "@dynatrace/strato-components/navigation";
@@ -41,6 +41,7 @@ import { gapFor, runGap } from "../data/criterionGaps";
 import { scoreBand, SCORE_BANDS } from "../utils/colors";
 import { CRITERION_IMPORTANCE } from "../data/criterionImportance";
 import { CRITERION_ACTIONS, appFor } from "../remediationActions";
+import { DECLARED_IDS, openDeclarations } from "../data/declarations";
 import { useTr, useLang, tr, criterionText, bandWord, localeTag, windowWords, type PulseLang } from "../i18n/lang";
 import { getInventoryWindowHours } from "../hooks/useCoverageData";
 
@@ -183,15 +184,21 @@ function isPresence(r: Row): boolean {
   return r.count != null;
 }
 
+/** A declared control reads as a word, never as a count of 1. */
+const declaredWord = (r: Row, lang: PulseLang) =>
+  (r.count ?? 0) > 0 ? tr(lang, "Declared", "Declarado", "Declarado") : tr(lang, "Not declared", "Não declarado", "No declarado");
+
 function fmtValue(r: Row, lang: PulseLang): string {
   if (rowState(r) === "na") return "—";
+  if (DECLARED_IDS.has(r.id)) return declaredWord(r, lang);
   // "≈" marks a partial read: it stopped at the scan ceiling (the tooltip says so).
   const p = r.partial ? "≈ " : "";
   if (isPresence(r)) return `${p}${(r.count ?? 0).toLocaleString(localeTag(lang))}`;
   return r.isRatio ? `${p}${Math.floor(r.value * 10) / 10}%` : `${p}${r.value.toLocaleString(localeTag(lang))}`;
 }
 
-function fmtFloor(r: Row): string {
+function fmtFloor(r: Row, lang: PulseLang): string {
+  if (DECLARED_IDS.has(r.id)) return tr(lang, "Declared", "Declarado", "Declarado");
   if (isPresence(r)) return "≥1";
   const f = passFloor(r.thresholds);
   return f == null ? "—" : r.isRatio ? `${f}%` : String(f);
@@ -200,7 +207,7 @@ function fmtFloor(r: Row): string {
 /** Ratio criteria carry "A\n÷ B"; copy both as runnable DQL. */
 function dqlForCopy(query: string): string {
   // A configuration read is not a query: say what it is instead of handing out something that will not run.
-  if (/^\s*(settings:count|slos:count)\b/.test(query)) return `// Read from configuration, not from a DQL query: ${query.split("\n")[0]}`;
+  if (/^\s*(settings:count|slos:count|declared:)/.test(query)) return `// Read from configuration, not from a DQL query: ${query.split("\n")[0]}`;
   const [a, b] = query.split("\n÷ ");
   return b ? `// numerator\n${a}\n\n// denominator\n${b}` : a;
 }
@@ -308,7 +315,10 @@ const PresenceList: React.FC<{ rows: Row[]; totalUsers?: number }> = ({ rows, to
           <Grid style={{ gridTemplateColumns: "16px minmax(0, 1fr) auto", gap: 8, alignItems: "center" }}>
             <StateMark state={rowState(r)} />
             <Text textStyle="small" style={{ color: INK }}>{rowText(r, lang).label}</Text>
-            <Text textStyle="small" style={{ fontFamily: MONO, color: st.color }}>{presenceReading(r, lang, totalUsers)}</Text>
+            {DECLARED_IDS.has(r.id)
+              // A declaration is changed where it is read: the word opens the dialog (to declare, or to take it back).
+              ? <Text textStyle="small" style={{ fontFamily: MONO }}><Link onClick={openDeclarations} style={{ color: st.color }}>{presenceReading(r, lang, totalUsers)}</Link></Text>
+              : <Text textStyle="small" style={{ fontFamily: MONO, color: st.color }}>{presenceReading(r, lang, totalUsers)}</Text>}
           </Grid>
         </Tooltip>
       );
@@ -320,6 +330,7 @@ const PresenceList: React.FC<{ rows: Row[]; totalUsers?: number }> = ({ rows, to
 function presenceReading(r: Row, lang: PulseLang, totalUsers?: number): string {
   const st = rowState(r);
   if (st === "na") return "—";
+  if (DECLARED_IDS.has(r.id)) return declaredWord(r, lang);
   const n = r.count ?? 0;
   if (n === 0) return tr(lang, "None", "Nenhum", "Ninguno");
   const unit = PRESENCE_UNIT[r.id];
@@ -392,7 +403,7 @@ const ActionList: React.FC<{ cap: CapabilityResult; ctx: ReportContext; tier?: s
   const askAssist = (r: Row) => {
     const name = r.label.replace(/\s*\(%\)\s*$/, "");
     const err = openDynatraceAssist({
-      prompt: `In ${cap.name}, the check "${name}" is at ${fmtValue(r, "en")} and needs ${fmtFloor(r)}. What exactly should I configure in Dynatrace to fix it, step by step, and how do I verify it worked?`,
+      prompt: `In ${cap.name}, the check "${name}" is at ${fmtValue(r, "en")} and needs ${fmtFloor(r, "en")}. What exactly should I configure in Dynatrace to fix it, step by step, and how do I verify it worked?`,
       ctx, execute: true,
     });
     setNote(err ? `${err.message} ${err.hint}` : null);
@@ -422,7 +433,7 @@ const ActionList: React.FC<{ cap: CapabilityResult; ctx: ReportContext; tier?: s
                 <Grid gridTemplateColumns="16px minmax(0, 1.4fr) minmax(0, 1fr) 24px" gap={12} alignItems="center" width="100%">
                   <StateMark state="fail" />
                   <Text textStyle="base-emphasized">{name}</Text>
-                  <Text textStyle="small" style={{ fontFamily: MONO, color: NEUTRAL }}>{gap} → {fmtFloor(r)}</Text>
+                  <Text textStyle="small" style={{ fontFamily: MONO, color: NEUTRAL }}>{gap} → {fmtFloor(r, lang)}</Text>
                   <Flex justifyContent="flex-end" role="img" aria-label={gain > 0 ? tr("Raises the score", "Aumenta a pontuação", "Aumenta la puntuación") : tr("No effect on the score", "Sem efeito na pontuação", "Sin efecto en la puntuación")} title={gain > 0 ? tr("Raises the score", "Aumenta a pontuação", "Aumenta la puntuación") : tr("No effect on the score", "Sem efeito na pontuação", "Sin efecto en la puntuación")} style={{ color: gain > 0 ? PASS : NEUTRAL }}>
                     {gain > 0 ? <ArrowUpIcon size="small" /> : <MinusIcon size="small" />}
                   </Flex>
@@ -459,7 +470,9 @@ const ActionList: React.FC<{ cap: CapabilityResult; ctx: ReportContext; tier?: s
                   {appFor(r.id) && <RequiredApp appId={appFor(r.id)!} />}
                   <Flex gap={8} alignItems="center" flexWrap="wrap">
                     <Button size="condensed" variant="emphasized" color="primary" onClick={() => askAssist(r)}><Button.Prefix><DynatraceIntelligenceSignetIcon /></Button.Prefix>{tr("Ask Assist how to fix", "Perguntar ao Assist como corrigir", "Preguntar a Assist cómo corregir")}</Button>
-                    <Button size="condensed" onClick={() => openQuery(r)}>{tr("Open the query in a notebook", "Abrir a consulta em um notebook", "Abrir la consulta en un notebook")}</Button>
+                    {DECLARED_IDS.has(r.id)
+                      ? <Button size="condensed" onClick={openDeclarations}>{tr("Declare", "Declarar", "Declarar")}</Button>
+                      : <Button size="condensed" onClick={() => openQuery(r)}>{tr("Open the query in a notebook", "Abrir a consulta em um notebook", "Abrir la consulta en un notebook")}</Button>}
                     {act?.docUrl && <ExternalLink href={act.docUrl}>{act.docLabel || tr("Documentation", "Documentação", "Documentación")}</ExternalLink>}
                   </Flex>
                 </Flex>

@@ -30,6 +30,8 @@ import { useAppNames } from "../hooks/useAppNames";
 const loadReports = () => import("../reports/pulseReports");
 import { SmartReportModal } from "../components/SmartReportModal";
 import { EstateTargetModal } from "../components/EstateTargetModal";
+import { DeclarationsModal } from "../components/DeclarationsModal";
+import { OPEN_DECLARATIONS_EVENT } from "../data/declarations";
 import { applyEstateTarget, hasEstateTarget, loadEstateTarget, type EstateTarget } from "../data/estateTarget";
 import { tracesNotEntitled, classicEntitiesMissing, detectTelemetry, simulatedOtelSkipsLogScans } from "../hooks/usePreflight";
 import { telemetrySummary, setCurrentTelemetry, getCurrentTelemetry, type TelemetryProfile } from "../telemetry";
@@ -119,6 +121,13 @@ export const CoverageAssessment: React.FC<Props> = ({ view, history, coverageDat
   /** The estate the project plans to monitor (data/estateTarget.ts); empty until set. */
   const [estateTarget, setEstateTarget] = useState<EstateTarget>(() => session.target);
   const [showTarget, setShowTarget] = useState(false);
+  /** The declared-controls dialog (data/declarations.ts), opened from the criterion it answers. */
+  const [showDeclarations, setShowDeclarations] = useState(false);
+  useEffect(() => {
+    const open = () => setShowDeclarations(true);
+    window.addEventListener(OPEN_DECLARATIONS_EVENT, open);
+    return () => window.removeEventListener(OPEN_DECLARATIONS_EVENT, open);
+  }, []);
 
   /** What the probes found in this environment; decides how the catalog is adapted. */
   const envRef = useRef<RunEnv>(session.env);
@@ -401,6 +410,12 @@ export const CoverageAssessment: React.FC<Props> = ({ view, history, coverageDat
           onClose={() => setShowTarget(false)}
           onSaved={(t) => { session.target = t; setEstateTarget(t); startFiltered(); }}
         />);
+  /** Declared controls: a save re-runs the assessment so the criterion reads the new declaration. */
+  const declarationsModal = (<DeclarationsModal
+          open={showDeclarations}
+          onClose={() => setShowDeclarations(false)}
+          onSaved={() => startFiltered()}
+        />);
   /** The Smart report dialog the Reports menu opens. */
   const smartReport = (<SmartReportModal
           open={showSmartReport}
@@ -420,7 +435,7 @@ export const CoverageAssessment: React.FC<Props> = ({ view, history, coverageDat
           loadFinopsNote={loadFinopsNote}
           dk={dk}
         />);
-  if (headerOnly) return <>{headerActions}{smartReport}{targetModal}</>;
+  if (headerOnly) return <>{headerActions}{smartReport}{targetModal}{declarationsModal}</>;
 
   return (
     <Flex flexDirection="column" ref={rootRef} style={{ height: "100%",
@@ -626,6 +641,7 @@ export const CoverageAssessment: React.FC<Props> = ({ view, history, coverageDat
 
       {smartReport}
       {targetModal}
+      {declarationsModal}
 
     </Flex>
   );

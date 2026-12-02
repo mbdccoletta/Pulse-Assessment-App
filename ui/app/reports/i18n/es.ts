@@ -689,7 +689,12 @@ export const ES: Record<string, CriterionText> = {
   g20: {
     label: "Tokens en uso que son platform tokens",
     description: "Porcentaje de los tokens de acceso que llamaron a las APIs de la plataforma en los últimos 7 días que son platform tokens, con fecha de expiración y limitables a un entorno, en lugar de classic access tokens. Leído de los eventos de auditoría de la plataforma; no se lista ningún token.",
-    action: "Sustituya los classic access tokens por platform tokens de usuarios de servicio, cada uno con fecha de expiración, solo los scopes que su integración necesita y solo los entornos que llama. Revise los classic tokens restantes: actualice primero los usados en los últimos 30 días, busque al responsable de los usados hace 30 a 180 días y desactive, y luego elimine, los nunca usados. En Account Management, configure una IP allowlist para que la interfaz web y las APIs de la plataforma respondan solo desde los rangos de direcciones de la empresa.",
+    action: "Sustituya los classic access tokens por platform tokens de usuarios de servicio, cada uno con fecha de expiración, solo los scopes que su integración necesita y solo los entornos que llama. Revise los classic tokens restantes: actualice primero los usados en los últimos 30 días, busque al responsable de los usados hace 30 a 180 días y desactive, y luego elimine, los nunca usados.",
+  },
+  g23: {
+    label: "IP allowlist activa (declarada)",
+    description: "La interfaz web y las APIs de la plataforma del entorno responden solo desde los rangos de direcciones de la empresa, según lo declaró un administrador en Pulse. La IP allowlist se configura en Account Management, que Pulse no lee sin una credencial de cuenta; mientras no se declare, el criterio no se cumple.",
+    action: "En Account Management > Settings > Environments, abra la pestaña IP allowlist del entorno, agregue los rangos de direcciones de la empresa (IPv4 CIDR, hasta 50) y actívela. Luego declárela en Pulse, para que esta evaluación sepa que está vigente.",
   },
   g21: {
     label: "Guardrail de consultas DQL predeterminado",

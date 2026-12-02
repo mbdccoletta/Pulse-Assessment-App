@@ -164,7 +164,8 @@ export const CRITERION_TIERS: Record<string, CriterionTier> = {
   g17: "excellence",   // Session Replay recorded with masking
   g18: "bestPractice",   // Custom buckets with their own retention
   g19: "excellence",   // Audit trail consulted
-  g20: "bestPractice",   // Tokens in use that are platform tokens
+  g20: "foundation",     // Tokens in use that are platform tokens (critical: a leaked token is a breach)
+  g23: "foundation",     // IP allowlist enabled, declared (critical: access only from the company's ranges)
   g21: "bestPractice",   // Default DQL query guardrail
   g22: "excellence",   // DQL query guardrails per group
   l18: "bestPractice",   // Custom log pipelines configured
