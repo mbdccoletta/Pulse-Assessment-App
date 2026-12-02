@@ -34,7 +34,6 @@
 import { useEffect, useState } from "react";
 import { sendIntent } from "@dynatrace-sdk/navigation";
 import { getAppId } from "@dynatrace-sdk/app-environment";
-import { publicClient } from "@dynatrace-sdk/client-davis-copilot";
 import { buildAssessmentContext, buildInstruction, type ReportContext } from "./reportPrompt";
 
 /** Native Assist app + intent ids (from the Conversation starters guide). */
