@@ -15,7 +15,7 @@
 // The call only happens on explicit submit: nothing is sent to Davis CoPilot
 // until the user asks for the report.
 
-import { publicClient } from "@dynatrace-sdk/client-davis-copilot";
+import { copilotClient } from "@dynatrace-sdk/client-davis-copilot";
 import { buildReportPrompt, type ReportContext } from "./reportPrompt";
 import { classifyError, type DavisError } from "./davisError";
 import { ORIGIN_APP_ID } from "./assistIntent";
@@ -54,7 +54,7 @@ export async function generateSmartReportText(
 ): Promise<SmartReportResult> {
   const { text, instruction } = buildReportPrompt(ctx, userAsk);
   try {
-    const resp = await publicClient.recommenderConversation({
+    const resp = await copilotClient.recommenderConversation({
       body: {
         text,
         context: [
