@@ -34,7 +34,7 @@ import { capabilityForApp, sharedCapabilitiesForApp } from "../data/appCapabilit
 import { ADOPTION_FULL_RATE, gainIfMet } from "../pulseScore";
 import { openDynatraceAssist } from "../ai/assistIntent";
 import type { ReportContext } from "../ai/reportPrompt";
-import { getAppLink, sendIntent } from "@dynatrace-sdk/navigation";
+import { getAppLink, getIntentLink } from "@dynatrace-sdk/navigation";
 import { getEnvironmentUrl } from "@dynatrace-sdk/app-environment";
 import { ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, DynatraceIntelligenceSignetIcon, MinusIcon } from "@dynatrace/strato-icons";
 import { gapFor, runGap } from "../data/criterionGaps";
@@ -409,7 +409,8 @@ const ActionList: React.FC<{ cap: CapabilityResult; ctx: ReportContext; tier?: s
     setNote(err ? `${err.message} ${err.hint}` : null);
   };
   const openQuery = (r: Row) => {
-    try { sendIntent({ "dt.query": dqlForCopy(r.query) }); setNote(null); }
+    // In a new tab, so the assessment stays where it was (the owner: "ao abrir outro app, sempre abrir em nova aba").
+    try { window.open(getIntentLink({ "dt.query": dqlForCopy(r.query) }), "_blank", "noopener,noreferrer"); setNote(null); }
     catch { setNote(tr("Opening a notebook needs the app running inside Dynatrace.", "Abrir um notebook exige o app rodando dentro do Dynatrace.", "Abrir un notebook requiere que la app se ejecute dentro de Dynatrace.")); }
   };
 
