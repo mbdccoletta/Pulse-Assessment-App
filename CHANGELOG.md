@@ -4,6 +4,13 @@ All notable changes to the Pulse Assessment app are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.0.26] — 2026-12-03
+
+### Fixed
+- **Screen readers**: Overall score and Evolution have a page h1 (same look), with panel titles as h2 under it.
+- **Unique ids on the overview**: each "Needs attention" chip renders one child, so Strato no longer repeats its id.
+- **Named trend chart**: the score-over-time chart is named on its own container, not only on the inner plot.
+
 ## [3.0.25] — 2026-12-03
 
 ### Fixed

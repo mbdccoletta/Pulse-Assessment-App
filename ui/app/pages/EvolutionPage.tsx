@@ -27,7 +27,7 @@ import { Tooltip } from "../components/Tooltip";
 import { scoreBand } from "../utils/colors";
 import { CAPABILITIES } from "../queries";
 import { CRITERION_ACTIONS } from "../remediationActions";
-import { Panel, StateMark, TrendChart, pctFormat } from "./CapabilityDetailPage";
+import { Panel, PanelHeadingLevel, StateMark, TrendChart, pctFormat } from "./CapabilityDetailPage";
 import { IntelligenceBar } from "../components/IntelligenceBar";
 import { LENS, LENS_BASELINE, QUESTIONS, QUESTIONS_BASELINE, baselineFacts, evolutionFacts } from "../ai/pageIntelligence";
 import { passLine } from "../passLine";
@@ -337,6 +337,7 @@ export const EvolutionPage: React.FC<Props> = ({ snapshots, loading = false, ass
   const capColor = cap ? (catalogColor(cap) || Colors.Charts.Categorical.Color01.Default) : Colors.Charts.Categorical.Color01.Default;
   const clearCap = cap ? <Chip color="primary" size="condensed">{cap}<Chip.DeleteButton aria-label={tr(`Clear the ${cap} filter`, `Limpar o filtro ${cap}`, `Quitar el filtro ${cap}`)} onClick={() => setCap(null)} /></Chip> : null;
   return (
+    <PanelHeadingLevel.Provider value="h2">
     <Flex flexDirection="column" style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
       <IntelligenceBar
         key={`${from.id}-${to.id}`}
@@ -353,7 +354,7 @@ export const EvolutionPage: React.FC<Props> = ({ snapshots, loading = false, ass
       />
       <Flex flexDirection="column" gap={16} style={{ padding: "16px 20px 32px" }}>
         <Flex alignItems="center" gap={12} flexWrap="wrap">
-          <Heading level={2}>{tr("Evolution", "Evolução", "Evolución")}</Heading>
+          <Heading level={2} as="h1">{tr("Evolution", "Evolução", "Evolución")}</Heading>
           <Text style={{ fontFamily: MONO, fontSize: 22, fontWeight: 700, color: band.text }}>{to.totalScore}%</Text>
           {solo ? <Chip size="condensed" color="primary">{tr("First run", "Primeira execução", "Primera ejecución")}</Chip> : <Delta d={to.totalScore - from.totalScore} size={14} />}
           <Flex alignItems="center" gap={16} flexWrap="wrap" style={{ marginLeft: "auto" }}>
@@ -568,5 +569,6 @@ export const EvolutionPage: React.FC<Props> = ({ snapshots, loading = false, ass
         </Panel>}
       </Flex>
     </Flex>
+    </PanelHeadingLevel.Provider>
   );
 };

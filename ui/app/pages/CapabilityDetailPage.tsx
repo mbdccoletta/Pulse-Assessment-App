@@ -248,10 +248,12 @@ function tipFor(r: Row, lang: PulseLang): string {
 
 // ── Building blocks ─────────────────────────────────────────────────────────
 
+/** Heading element of panel titles: h3 under a page h2 (capability page), h2 under a page h1 (Overall score, Evolution). */
+export const PanelHeadingLevel = React.createContext<"h2" | "h3">("h3");
 export const Panel: React.FC<{ title: string; right?: React.ReactNode; children: React.ReactNode; style?: React.CSSProperties; id?: string }> = ({ title, right, children, style, id }) => (
   <Surface id={id} elevation="flat" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 16, minWidth: 0, ...style }}>
     <Flex alignItems="center" justifyContent="space-between" gap={8}>
-      <Heading level={5} as="h3">{title}</Heading>
+      <Heading level={5} as={React.useContext(PanelHeadingLevel)}>{title}</Heading>
       {right}
     </Flex>
     {children}
@@ -393,12 +395,16 @@ export const TrendChart: React.FC<{ points: { t: number; v: number; lo: number; 
   if (points.length === 0) return <Text textStyle="small" style={{ color: NEUTRAL }}>{tr("No saved run yet", "Nenhuma execução salva ainda", "Aún no hay ejecuciones guardadas")}</Text>;
   const line = { name: tr("Score", "Pontuação", "Puntuación"), unit: "%", datapoints: points.map(p => ({ start: new Date(p.t), value: p.v })) };
   const band = { name: tr("Parts range", "Faixa das partes", "Rango de las partes"), unit: "%", datapoints: points.map(p => ({ start: new Date(p.t), y0: p.lo, y1: p.hi })) };
+  const label = tr(`${name}: score over time`, `${name}: pontuação ao longo do tempo`, `${name}: puntuación a lo largo del tiempo`);
+  // Named at the chart's own container too: Strato puts aria-label on an inner plot, not on the chart root.
   return (
-    <TimeseriesChart height={200} aria-label={tr(`${name}: score over time`, `${name}: pontuação ao longo do tempo`, `${name}: puntuación a lo largo del tiempo`)}>
-      <TimeseriesChart.Band data={band} color={color} />
-      <TimeseriesChart.Line data={line} color={color} gapPolicy="connect" />
-      <TimeseriesChart.YAxis min={0} max={100} />
-    </TimeseriesChart>
+    <figure aria-label={label} style={{ margin: 0 }}>
+      <TimeseriesChart height={200} aria-label={label}>
+        <TimeseriesChart.Band data={band} color={color} />
+        <TimeseriesChart.Line data={line} color={color} gapPolicy="connect" />
+        <TimeseriesChart.YAxis min={0} max={100} />
+      </TimeseriesChart>
+    </figure>
   );
 };
 
