@@ -19,11 +19,11 @@ import { Button } from "@dynatrace/strato-components/buttons";
 import { Modal } from "@dynatrace/strato-components/overlays";
 import Colors from "@dynatrace/strato-design-tokens/colors";
 import { openDynatraceAssist } from "../ai/assistIntent";
-import { generateSmartReportText, SMART_REPORT_SUGGESTIONS } from "../ai/smartReport";
+import { generateSmartReportText, smartReportSuggestions } from "../ai/smartReport";
 import type { ReportContext } from "../ai/reportPrompt";
 import { generateAiNarrativePdf } from "../reports/aiNarrativePdf";
 import type { DavisError } from "../ai/davisError";
-import { useTr } from "../i18n/lang";
+import { useLang, useTr } from "../i18n/lang";
 
 interface SmartReportModalProps {
   open: boolean;
@@ -40,6 +40,7 @@ const FINOPS_ASK = /finops|cost|spend|cloud|bill|budget|saving|carbon|energy|emi
 
 export const SmartReportModal: React.FC<SmartReportModalProps> = ({ open, onClose, ctx, loadFinopsNote, dk }) => {
   const tr = useTr();
+  const suggestions = smartReportSuggestions(useLang());
   const [ask, setAsk] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<DavisError | null>(null);
@@ -48,7 +49,7 @@ export const SmartReportModal: React.FC<SmartReportModalProps> = ({ open, onClos
   const border = Colors.Border.Neutral.Default;
   const textSec = Colors.Text.Neutral.Subdued;
 
-  const effectiveAsk = ask.trim() || SMART_REPORT_SUGGESTIONS[0].ask;
+  const effectiveAsk = ask.trim() || (suggestions[0]?.ask ?? "");
 
   /** The context for this request: FinOps facts are fetched only when it asks about them. */
   const contextFor = async (request: string): Promise<ReportContext> => {
@@ -94,8 +95,8 @@ export const SmartReportModal: React.FC<SmartReportModalProps> = ({ open, onClos
   };
 
   return (
-    <Modal show={open} onDismiss={() => { if (!busy) onClose(); }} title={tr("Smart report — Dynatrace Assist", "Relatório inteligente — Dynatrace Assist", "Informe inteligente — Dynatrace Assist")} size="small">
-      <Flex flexDirection="column" gap={12} style={{ minWidth: 520, maxWidth: 640 }}>
+    <Modal show={open} onDismiss={() => { if (!busy) onClose(); }} title={tr("Smart report — Dynatrace Assist", "Relatório inteligente — Dynatrace Assist", "Informe inteligente — Dynatrace Assist")} size="medium">
+      <Flex flexDirection="column" gap={12} style={{ maxWidth: 720 }}>
         <Text style={{ fontSize: 12, color: textSec, lineHeight: 1.5 }}>
           {tr(
             "Describe the report you need — Davis CoPilot writes it grounded in this assessment. Phrase it as a question (What / How / Which) for best results.",
@@ -105,7 +106,7 @@ export const SmartReportModal: React.FC<SmartReportModalProps> = ({ open, onClos
         </Text>
 
         <Flex gap={6} flexWrap="wrap">
-          {SMART_REPORT_SUGGESTIONS.map(s => (
+          {suggestions.map(s => (
             <Chip key={s.label} color={ask === s.ask ? "primary" : "neutral"} variant={ask === s.ask ? "accent" : "emphasized"} onClick={() => setAsk(s.ask)}>
               {s.label}
             </Chip>
@@ -115,7 +116,7 @@ export const SmartReportModal: React.FC<SmartReportModalProps> = ({ open, onClos
         <textarea
           value={ask}
           rows={4}
-          placeholder={SMART_REPORT_SUGGESTIONS[0].ask}
+          placeholder={suggestions[0]?.ask}
           onChange={e => setAsk(e.target.value)}
           onKeyDown={(e) => e.stopPropagation()}
           onKeyUp={(e) => e.stopPropagation()}
@@ -141,7 +142,7 @@ export const SmartReportModal: React.FC<SmartReportModalProps> = ({ open, onClos
           </Flex>
         )}
 
-        <Flex justifyContent="space-between" alignItems="center" gap={8} style={{ marginTop: 4 }}>
+        <Flex justifyContent="space-between" alignItems="center" gap={8} flexWrap="wrap" style={{ marginTop: 4 }}>
           <Text style={{ fontSize: 10, color: textSec }}>
             {tr("AI-generated content — review before sharing.", "Conteúdo gerado por AI — revise antes de compartilhar.", "Contenido generado por AI — revíselo antes de compartir.")}
           </Text>

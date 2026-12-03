@@ -79,7 +79,7 @@ const verdictWhen = (lang: PulseLang): { id: DiagnosisId; when: string }[] => {
 
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <Surface elevation="flat" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 20 }}>
-    <Heading level={4}>{title}</Heading>
+    <Heading level={4} as="h3">{title}</Heading>
     {children}
   </Surface>
 );
@@ -346,7 +346,7 @@ export const GuidePage: React.FC<{ coverageData: CoverageData }> = ({ coverageDa
                       if (rows.length === 0) return null;
                       return (
                         <Flex key={x.key} flexDirection="column" gap={8}>
-                          <Heading level={6}>{x.label}</Heading>
+                          <Heading level={6} as="h4">{x.label}</Heading>
                           {rows.map(cr => {
                             const ct = criterionText(cr.id, lang, { label: cr.label, description: cr.description });
                             return (

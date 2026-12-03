@@ -41,6 +41,17 @@ export interface PulseCapabilitySummary {
   findings: PulseFinding[];
 }
 
+/** One criterion of the latest reading, as Pulse judged it. Only assessed criteria (no error, not "not assessed"). */
+export interface PulseCriterionReading {
+  value: number;
+  /** Met at its pass line (the criterion scored). */
+  met: boolean;
+  /** `value` is a percentage. */
+  ratio: boolean;
+  /** English label as the catalog writes it, without "(%)" (translate with criterionText). */
+  label: string;
+}
+
 export interface PulseLatest extends PulseReading {
   /** Capabilities, lowest score first. */
   capabilities: PulseCapabilitySummary[];
@@ -48,6 +59,9 @@ export interface PulseLatest extends PulseReading {
   previous: PulseReading | null;
   /** Readings, oldest first (the latest included), for the evolution over time. */
   series: PulseReading[];
+  /** Every assessed criterion of the latest reading, by id — for a host that guides the work criterion by criterion
+   *  (the PoC's value cycle) without running the assessment again. */
+  criteria: Record<string, PulseCriterionReading>;
 }
 
 export type PulseLatestState =
@@ -128,6 +142,14 @@ export function usePulseLatest(): PulseLatestState {
           .map((c) => ({ name: c.name, score: Math.floor(c.score), findings: findingsOf(c) }))
           .sort((a, b) => a.score - b.score);
         if (!newest || capabilities.length === 0) { if (!cancelled) setResult({ state: "none" }); return; }
+        const criteria: Record<string, PulseCriterionReading> = {};
+        for (const cap of newest.raw.capabilities ?? []) {
+          for (const c of cap.criteriaResults ?? []) {
+            if (typeof c.id !== "string" || typeof c.value !== "number" || c.error || c.notAssessed) continue;
+            const raw = c.label ?? c.id;
+            criteria[c.id] = { value: c.value, met: (c.points ?? 0) > 0, ratio: /\(%\)\s*$/.test(raw), label: raw.replace(/\s*\(%\)\s*$/, "") };
+          }
+        }
         if (!cancelled) setResult({
           state: "ok",
           latest: {
@@ -135,6 +157,7 @@ export function usePulseLatest(): PulseLatestState {
             capabilities,
             previous: pairs[1]?.reading ?? null,
             series: pairs.map((p) => p.reading).reverse(),
+            criteria,
           },
         });
       } catch {

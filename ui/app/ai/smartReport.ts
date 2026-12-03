@@ -44,6 +44,24 @@ export const SMART_REPORT_SUGGESTIONS: { label: string; ask: string }[] = [
   },
 ];
 
+const SUGGESTIONS_PT: { label: string; ask: string }[] = [
+  { label: "Briefing para a diretoria", ask: "Como seria um briefing para a diretoria sobre a nossa postura de observabilidade: onde somos fortes, onde está a exposição segundo os critérios não atendidos, e um pedido claro no final?" },
+  { label: "Plano por time", ask: "Como cada time deve agir sobre esta avaliação? A que capacidade pertence cada frente de trabalho, em que ordem, e o que cada mudança torna visível ou possível?" },
+  { label: "Narrativa de risco", ask: "Quais lacunas desta avaliação nos expõem ao maior risco operacional, e qual é a história por trás de cada uma — o que pode dar errado e como perceberíamos hoje?" },
+  { label: "História de valor", ask: "Como apresento à liderança o valor que já obtemos da Dynatrace, usando como evidência as capacidades mais fortes desta avaliação?" },
+];
+
+const SUGGESTIONS_ES: { label: string; ask: string }[] = [
+  { label: "Resumen para el directorio", ask: "¿Cómo sería un resumen para el directorio sobre nuestra postura de observabilidad: dónde somos fuertes, dónde está la exposición según los criterios no cumplidos, y un pedido claro al final?" },
+  { label: "Plan por equipo", ask: "¿Cómo debe actuar cada equipo sobre esta evaluación? ¿A qué capacidad pertenece cada frente de trabajo, en qué orden, y qué hace visible o posible cada cambio?" },
+  { label: "Narrativa de riesgo", ask: "¿Qué brechas de esta evaluación nos exponen al mayor riesgo operativo, y cuál es la historia detrás de cada una — qué podría salir mal y cómo lo notaríamos hoy?" },
+  { label: "Historia de valor", ask: "¿Cómo presento al liderazgo el valor que ya obtenemos de Dynatrace, usando como evidencia las capacidades más fuertes de esta evaluación?" },
+];
+
+/** The suggestions in the reader's language (the question is sent as written, so Davis CoPilot answers in it too). */
+export const smartReportSuggestions = (lang: "en" | "pt" | "es"): { label: string; ask: string }[] =>
+  lang === "pt" ? SUGGESTIONS_PT : lang === "es" ? SUGGESTIONS_ES : SMART_REPORT_SUGGESTIONS;
+
 /**
  * Ask Davis CoPilot for a report-shaped markdown answer grounded in the
  * assessment. One call, no cache — smart reports are request-specific.
