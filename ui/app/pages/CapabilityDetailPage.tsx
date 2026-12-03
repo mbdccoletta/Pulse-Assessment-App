@@ -7,7 +7,7 @@
 // score over time, and the apps people use. Labels and numbers only; the
 // explanations sit in tooltips.
 
-import { ToggleButtonGroup } from "@dynatrace/strato-components/forms";
+import { Select } from "@dynatrace/strato-components/forms";
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { usePulseNavigate, usePulsePath } from "../kit/PulseHost";
@@ -39,7 +39,7 @@ import { getEnvironmentUrl } from "@dynatrace-sdk/app-environment";
 import { ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, DynatraceIntelligenceSignetIcon, MinusIcon } from "@dynatrace/strato-icons";
 import { gapFor, runGap } from "../data/criterionGaps";
 import { scoreBand, SCORE_BANDS } from "../utils/colors";
-import { CRITERION_IMPORTANCE } from "../data/criterionImportance";
+import { importanceOf } from "../data/importance";
 import { CRITERION_ACTIONS, appFor } from "../remediationActions";
 import { DECLARED_IDS, openDeclarations } from "../data/declarations";
 import { useTr, useLang, tr, criterionText, bandWord, localeTag, windowWords, type PulseLang } from "../i18n/lang";
@@ -55,6 +55,28 @@ const SURFACE = Colors.Background.Surface.Default;
 
 type Row = CapabilityResult["criteriaResults"][number];
 export type TierKey = "foundation" | "bestPractice" | "excellence";
+
+/**
+ * The tier filter (All, or one tier) as a Strato select: a segmented group of four did not fit a half-width panel and cut
+ * its last tier ("Exc…"); a select fits any width and keeps every choice in reach.
+ */
+export const TierPicker: React.FC<{ value: TierKey | null; onChange: (tier: TierKey | null) => void }> = ({ value, onChange }) => {
+  const tr = useTr();
+  return (
+    <Select
+      value={value ?? "all"}
+      onChange={(next) => {
+        if (typeof next === "string") onChange(next === "all" ? null : (next as TierKey));
+      }}
+      aria-label={tr("Utilization tier", "Nível de utilização", "Nivel de utilización")}
+    >
+      <Select.Content>
+        <Select.Option value="all">{tr("All tiers", "Todos os níveis", "Todos los niveles")}</Select.Option>
+        {TIERS.map(t => <Select.Option key={t.key} value={t.key}>{t.label}</Select.Option>)}
+      </Select.Content>
+    </Select>
+  );
+};
 
 export const TIERS: { key: TierKey; label: string }[] = [
   { key: "foundation", label: "Foundation" },
@@ -148,7 +170,8 @@ export const ScoreGauge: React.FC<{ value: number }> = ({ value }) => {
   const lang = useLang();
   const band = scoreBand(value);
   return (
-    <div className="pulse-gauge" style={{ ["--pulse-gauge-text" as string]: band.text } as React.CSSProperties}>
+    // The gauge is a picture of one number: named as such, so a screen reader hears "Score 29%" (the chart inside is decoration).
+    <div className="pulse-gauge" role="img" aria-label={`${tr(lang, "Score", "Pontuação", "Puntuación")} ${pctFormat(value)}`} style={{ ["--pulse-gauge-text" as string]: band.text } as React.CSSProperties}>
       <style>{GAUGE_CSS}</style>
       <GaugeChart value={value} min={0} max={100} formatter={pctFormat} height={150} showThresholdIndicators>
         {BAND_THRESHOLDS.map(t => <GaugeChart.ThresholdIndicator key={t.value} value={t.value} color={t.color} />)}
@@ -213,7 +236,7 @@ function dqlForCopy(query: string): string {
 }
 
 function tipFor(r: Row, lang: PulseLang): string {
-  const why = CRITERION_IMPORTANCE[r.id];
+  const why = importanceOf(r.id, lang);
   const t = rowText(r, lang);
   const fix = t.action;
   const partial = r.partial ? tr(lang,
@@ -228,7 +251,7 @@ function tipFor(r: Row, lang: PulseLang): string {
 export const Panel: React.FC<{ title: string; right?: React.ReactNode; children: React.ReactNode; style?: React.CSSProperties; id?: string }> = ({ title, right, children, style, id }) => (
   <Surface id={id} elevation="flat" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 16, minWidth: 0, ...style }}>
     <Flex alignItems="center" justifyContent="space-between" gap={8}>
-      <Heading level={5}>{title}</Heading>
+      <Heading level={5} as="h3">{title}</Heading>
       {right}
     </Flex>
     {children}
@@ -444,7 +467,7 @@ const ActionList: React.FC<{ cap: CapabilityResult; ctx: ReportContext; tier?: s
                 <Flex flexDirection="column" gap={12} style={{ maxWidth: 860 }}>
                   <Grid style={{ gridTemplateColumns: "96px minmax(0, 1fr)", gap: "8px 16px", fontSize: 13, lineHeight: 1.5 }}>
                     <Text style={{ color: NEUTRAL }}>{tr("Measured", "Medido", "Medido")}</Text><Text style={{ color: INK }}>{text.description}</Text>
-                    {CRITERION_IMPORTANCE[r.id] && (<><Text style={{ color: NEUTRAL }}>{tr("Why it matters", "Por que importa", "Por qué importa")}</Text><Text style={{ color: INK }}>{CRITERION_IMPORTANCE[r.id]}</Text></>)}
+                    {importanceOf(r.id, lang) && (<><Text style={{ color: NEUTRAL }}>{tr("Why it matters", "Por que importa", "Por qué importa")}</Text><Text style={{ color: INK }}>{importanceOf(r.id, lang)}</Text></>)}
                     {act?.action && (<><Text style={{ color: NEUTRAL }}>{tr("What to do", "O que fazer", "Qué hacer")}</Text><Text style={{ color: INK, fontWeight: 600 }}>{text.action}</Text></>)}
                   </Grid>
                   {gapDef && (
@@ -670,10 +693,7 @@ export const CapabilityDetailPage: React.FC<Props> = ({ coverageData, history })
             "Criterios cumplidos en cada nivel, con pesos 60 / 25 / 15. Seleccione un nivel para filtrar la página.")}</InformationOverlay.Content></InformationOverlay>}>
             <Flex flexDirection="column" gap={12}>
               <Flex>
-              <Flex style={{ maxWidth: "100%", overflowX: "auto" }}><ToggleButtonGroup value={tier ?? "all"} onChange={(v: string) => setTier(v === "all" ? null : v)}>
-                <ToggleButtonGroup.Item value="all">{tr("All", "Todos", "Todos")}</ToggleButtonGroup.Item>
-                {TIERS.map(t => <ToggleButtonGroup.Item key={t.key} value={t.key}>{t.label}</ToggleButtonGroup.Item>)}
-              </ToggleButtonGroup></Flex>
+              <TierPicker value={tier as TierKey | null} onChange={setTier} />
               </Flex>
               {TIERS.map(t => {
                 const tierU = u[t.key];
@@ -755,7 +775,7 @@ export const CapabilityDetailPage: React.FC<Props> = ({ coverageData, history })
                           <MeterBarChart.Value>{a.users > 0 ? pctFormat(share) : "0%"}</MeterBarChart.Value>
                         </MeterBarChart>
                         <Text textStyle="small" style={{ fontFamily: MONO, color: NEUTRAL }}>
-                          {a.users > 0 ? peopleReading(a) : tr(`no users in ${adoption.windowDays} days`, `nenhum usuário em ${adoption.windowDays} dias`, `sin usuarios en ${adoption.windowDays} días`)}
+                          {a.users > 0 ? peopleReading(a, tr("a month", "no mês", "al mes"), tr("a day", "por dia", "al día"), tr("people", "pessoas", "personas")) : tr(`no users in ${adoption.windowDays} days`, `nenhum usuário em ${adoption.windowDays} dias`, `sin usuarios en ${adoption.windowDays} días`)}
                         </Text>
                         {low && gap > 0 && total > 0 && (
                           <Text textStyle="small" style={{ fontFamily: MONO, color: Colors.Text.Warning.Default }}>

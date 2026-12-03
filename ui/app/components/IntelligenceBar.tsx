@@ -54,7 +54,10 @@ export const IntelligenceBar: React.FC<{ ctx: ReportContext; questions: Question
     if (answers[i]?.state === "ok" || inFlight.current.has(i)) return;
     inFlight.current.add(i);
     setAnswers(a => ({ ...a, [i]: { state: "loading" } }));
-    const r = await generateSmartReportText(ctx, questions[i].ask + SUMMARY_SUFFIX);
+    // The questions are written in English; the answer follows the app's language (Davis CoPilot answers in the language
+    // it is asked to, so the instruction is explicit).
+    const inLang = lang === "pt" ? " Write the answer in Brazilian Portuguese." : lang === "es" ? " Write the answer in Latin-American Spanish." : "";
+    const r = await generateSmartReportText(ctx, questions[i].ask + SUMMARY_SUFFIX + inLang);
     inFlight.current.delete(i);
     setAnswers(a => ({ ...a, [i]: r.ok ? { state: "ok", markdown: r.markdown } : { state: "error", message: r.err.message, hint: r.err.hint } }));
   };

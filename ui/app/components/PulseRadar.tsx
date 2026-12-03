@@ -104,7 +104,7 @@ export const PulseRadar: React.FC<Props> = ({ capabilities, totalScore, size, on
 
   return (
     <svg viewBox={`${-W / 2} ${-H / 2} ${W} ${H}`} width="100%" height={H} style={{ maxWidth: W, display: "block" }}
-      role="img" aria-label={tr(`Score ${totalScore}% across ${N} capabilities`, `Pontuação ${totalScore}% em ${N} capabilities`, `Puntuación ${totalScore}% en ${N} capabilities`)}>
+      role="img" aria-label={tr(`Score ${totalScore}% across ${N} capabilities`, `Pontuação ${totalScore}% em ${N} capacidades`, `Puntuación ${totalScore}% en ${N} capacidades`)}>
       <style>{`
         @keyframes pulseRadarGrow { from { transform: scale(0.3); opacity: 0 } to { transform: scale(1); opacity: 1 } }
         .pr-bars { transform-origin: 0 0; animation: pulseRadarGrow .9s cubic-bezier(.2,.7,.2,1) both; }
