@@ -568,7 +568,8 @@ export const CoverageAssessment: React.FC<Props> = ({ view, history, coverageDat
                     <Text style={{ fontSize: 13, fontWeight: 700, color: text }}>{low.length > 0 ? tr("Needs attention", "Requer atenção", "Requiere atención") : tr("All capabilities at 60% or above", "Todas as capabilities em 60% ou mais", "Todas las capabilities en 60% o más")}</Text>
                     {low.map(({ c, i }) => (
                       <Chip key={c.name} color={c.score < 40 ? "critical" : "warning"} onClick={(e: React.MouseEvent) => { e.stopPropagation(); openCapability(i); }}>
-                        {c.name} <strong style={{ fontVariantNumeric: "tabular-nums" }}>{c.score}%</strong>
+                        {/* One child: Strato's Chip gives every direct child the same id. */}
+                        <span>{c.name} <strong style={{ fontVariantNumeric: "tabular-nums" }}>{c.score}%</strong></span>
                       </Chip>
                     ))}
                   </Flex>

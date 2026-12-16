@@ -4,6 +4,26 @@ All notable changes to the Pulse Assessment app are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.0.26] — 2026-12-03
+
+### Fixed
+- **Screen readers**: Overall score and Evolution have a page h1 (same look), with panel titles as h2 under it.
+- **Unique ids on the overview**: each "Needs attention" chip renders one child, so Strato no longer repeats its id.
+- **Named trend chart**: the score-over-time chart is named on its own container, not only on the inner plot.
+
+## [3.0.25] — 2026-12-03
+
+### Fixed
+- **"Why it matters" in Portuguese and Spanish** for all 151 criteria (it was English in every language); the text follows the app language and falls back to English only if a translation is missing (`data/importance.ts`).
+- **Dynatrace Intelligence answers in the app language**: the questions are written in English, so the answer now carries an explicit instruction to write in Portuguese or Spanish.
+- **Smart report**: the suggestion chips and the placeholder are in the app language; the dialog opens at medium size, so its three buttons are no longer cut.
+- **Adoption reading** ("N people a month · M a day") in Portuguese and Spanish on the Overall score and the capability page.
+- **Utilization tier filter**: a Strato select ("All tiers", Foundation, Best practice, Excellence) in place of the segmented group, which cut "Excellence" in a half-width panel.
+- **Screen readers**: panel titles are `h3` under the page's `h2` (they were `h5`), the Guide's sections `h3`/`h4`; the score gauge is named ("Score 29%"); the radar's name is translated.
+
+### Changed
+- `kit/usePulseLatest.ts` and `scripts/export-coverage-kit.mjs`: the criteria of the latest reading (per capability) are exposed to the host, for the PoC Automation's value cycle (the kit's host patch, until now outside the repository).
+
 ## [3.0.24] — 2026-12-01
 
 ### Added

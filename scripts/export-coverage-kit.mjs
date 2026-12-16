@@ -51,7 +51,7 @@ writeFileSync(join(out, "index.ts"), `// Pulse Coverage kit ${version} (${commit
 export { PulseCoverage, PULSE_NAV } from "./pulse/kit/PulseCoverage";
 export { usePulseLatest } from "./pulse/kit/usePulseLatest";
 export { scoreBand } from "./pulse/utils/colors";
-export type { PulseLatest, PulseLatestState, PulseParts, PulseReading, PulseFinding, PulseCapabilitySummary } from "./pulse/kit/usePulseLatest";
+export type { PulseLatest, PulseLatestState, PulseParts, PulseReading, PulseFinding, PulseCapabilitySummary, PulseCriterionReading } from "./pulse/kit/usePulseLatest";
 export { criterionText } from "./pulse/i18n/lang";
 export type { PulseCoverageProps } from "./pulse/kit/PulseCoverage";
 export { APP_VERSION as PULSE_VERSION } from "./pulse/appVersion";
@@ -63,7 +63,7 @@ export { APP_VERSION as PULSE_VERSION } from "./pulse/appVersion";
 writeFileSync(join(out, "summary.ts"), `// Pulse Coverage kit ${version}: summary entry (no screens). Generated: do not edit.
 export { usePulseLatest } from "./pulse/kit/usePulseLatest";
 export { scoreBand } from "./pulse/utils/colors";
-export type { PulseLatest, PulseLatestState, PulseParts, PulseReading, PulseFinding, PulseCapabilitySummary } from "./pulse/kit/usePulseLatest";
+export type { PulseLatest, PulseLatestState, PulseParts, PulseReading, PulseFinding, PulseCapabilitySummary, PulseCriterionReading } from "./pulse/kit/usePulseLatest";
 export { criterionText } from "./pulse/i18n/lang";
 `);
 

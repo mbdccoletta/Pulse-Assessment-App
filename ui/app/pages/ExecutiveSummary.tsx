@@ -6,7 +6,6 @@
 // actions that move the overall score most, the score over time and the apps
 // people actually open. Labels and numbers only; explanations sit in tooltips.
 
-import { ToggleButtonGroup } from "@dynatrace/strato-components/forms";
 import React, { useMemo, useState } from "react";
 import { usePulseNavigate } from "../kit/PulseHost";
 import Colors from "@dynatrace/strato-design-tokens/colors";
@@ -29,7 +28,7 @@ import { ADOPTION_FULL_RATE, gainIfMet } from "../pulseScore";
 import { scoreBand } from "../utils/colors";
 import { CRITERION_ACTIONS, appFor } from "../remediationActions";
 import { DECLARED_IDS } from "../data/declarations";
-import { AppLink, RequiredApp, ScoreGauge, BAND_THRESHOLDS, Panel, StateMark, TIERS, TierMeter, TrendChart, VerdictChip, pctFormat } from "./CapabilityDetailPage";
+import { PanelHeadingLevel, AppLink, RequiredApp, ScoreGauge, BAND_THRESHOLDS, Panel, StateMark, TIERS, TierMeter, TierPicker, TrendChart, VerdictChip, pctFormat } from "./CapabilityDetailPage";
 import type { TierKey } from "./CapabilityDetailPage";
 import { bandWord, criterionText, localeTag, tr, useLang, useTr, type PulseLang } from "../i18n/lang";
 
@@ -145,9 +144,10 @@ export const ExecutiveSummary: React.FC<Props> = ({ capabilities, totalScore, hi
   const topApps = adoption.apps.filter(a => isOfficialApp(a.appId)).slice(0, 9);
 
   return (
+    <PanelHeadingLevel.Provider value="h2">
     <Flex flexDirection="column" gap={16} style={{ flex: 1, minWidth: 0, width: "100%", boxSizing: "border-box", alignSelf: "flex-start", padding: "16px 20px 32px" }}>
       <Flex alignItems="center" gap={12} flexWrap="wrap">
-        <Heading level={2}>{tr("Overall score", "Pontuação geral", "Puntuación general")}</Heading>
+        <Heading level={2} as="h1">{tr("Overall score", "Pontuação geral", "Puntuación general")}</Heading>
         <Text style={{ fontFamily: MONO, fontSize: 22, fontWeight: 700, color: band.text }}>{totalScore}%</Text>
         <Text textStyle="base-emphasized" style={{ color: band.text }}>{bandWord(band.label, lang)}</Text>
       </Flex>
@@ -178,10 +178,7 @@ export const ExecutiveSummary: React.FC<Props> = ({ capabilities, totalScore, hi
         )}</InformationOverlay.Content></InformationOverlay>}>
           <Flex flexDirection="column" gap={12}>
             <Flex>
-            <Flex style={{ maxWidth: "100%", overflowX: "auto" }}><ToggleButtonGroup value={tier ?? "all"} onChange={(v: string) => setTier(v === "all" ? null : (v as TierKey))}>
-              <ToggleButtonGroup.Item value="all">{tr("All", "Todos", "Todos")}</ToggleButtonGroup.Item>
-              {TIERS.map(t => <ToggleButtonGroup.Item key={t.key} value={t.key}>{t.label}</ToggleButtonGroup.Item>)}
-            </ToggleButtonGroup></Flex>
+            <TierPicker value={tier} onChange={setTier} />
             </Flex>
             {TIERS.map(t => <TierMeter key={t.key} label={t.label} pct={tierAll(t.key)} />)}
           </Flex>
@@ -255,7 +252,7 @@ export const ExecutiveSummary: React.FC<Props> = ({ capabilities, totalScore, hi
                         <MeterBarChart.Label><AppLink appId={a.appId}>{appName(a.appId)}</AppLink></MeterBarChart.Label>
                         <MeterBarChart.Value>{pctFormat(share)}</MeterBarChart.Value>
                       </MeterBarChart>
-                      <Text textStyle="small" style={{ fontFamily: MONO, color: NEUTRAL }}>{peopleReading(a)}</Text>
+                      <Text textStyle="small" style={{ fontFamily: MONO, color: NEUTRAL }}>{peopleReading(a, tr("a month", "no mês", "al mes"), tr("a day", "por dia", "al día"), tr("people", "pessoas", "personas"))}</Text>
                     </Flex>
                   );
                 })}
@@ -264,5 +261,6 @@ export const ExecutiveSummary: React.FC<Props> = ({ capabilities, totalScore, hi
         </Panel>
       </Grid>
     </Flex>
+    </PanelHeadingLevel.Provider>
   );
 };
