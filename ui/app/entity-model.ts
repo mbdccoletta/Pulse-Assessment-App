@@ -25,9 +25,24 @@
 // Signal dimensions (dt.entity.host on metrics, logs, spans…) have a
 // dt.smartscape.* twin with the same coverage; they are swapped too.
 //
-// Not rewritten: Davis problem criteria (they read affected_entity_types and
-// classic id prefixes) run unchanged; where the environment cannot answer
-// them they report "not assessed".
+// Davis problem criteria read classic fields (affected_entity_types,
+// affected_entity_ids, dt.entity.service) that are NULL on a Smartscape-only
+// tenant. Left unchanged, their `expand` yields no rows and they score 0 with
+// no error — a silent penalty, not "not assessed". So in Smartscape mode EVERY
+// criterion that reads `dt.davis.problems` is EXCLUDED (leaves the run and the
+// denominator), which the scorer reports as "not assessed".
+//
+// Why excluded and not rewritten to `smartscape.affected_entity.*`: validated
+// side by side on two dual tenants (fov and GRU, 2026-12-16). A Davis problem
+// SPANS THE STACK, and the classic and Smartscape affected-entity type systems
+// partition problems DIFFERENTLY, so a Smartscape type filter cannot reproduce
+// a classic entity-type scope. On GRU, one classic `cloud_application` (infra)
+// problem surfaces in Smartscape as K8S_DEPLOYMENT, SERVICE, FRONTEND or
+// BROWSER_MONITOR; the DEM ratio moved 44 pp, infra 3–10 pp, and the service
+// ratio only matched by coincidence (infra problems that map to SERVICE enter
+// as others drop). A faithful rewrite needs a problem-level Smartscape scope
+// the data model does not yet expose — tracked as a proposal to the Pulse
+// maintainer. Until then, "not assessed" beats a plausible-but-wrong score.
 
 import type { CapabilityDef, Criterion } from "./queries";
 
@@ -99,11 +114,17 @@ export const SMARTSCAPE_EXCLUSION_REASONS: Record<string, string> = {
   l16: "Custom devices are not part of the Smartscape model.",
 };
 
-/** Problem criteria keep their classic field names (see header). */
-// Cost & Carbon events carry classic host ids only, so their dimensions stay.
-const UNTOUCHED = /fetch dt\.davis\.(problems|events)|dynatrace\.biz\.carbon/;
+/** Davis event and Cost & Carbon criteria carry classic ids only, so their
+ *  dimensions stay unchanged (they are not problem criteria). */
+const UNTOUCHED = /fetch dt\.davis\.events|dynatrace\.biz\.carbon/;
+
+/** Any criterion that reads Davis problems: excluded in Smartscape mode — a
+ *  Smartscape type filter cannot reproduce a classic entity-type scope because
+ *  problems span the stack (see header). */
+const READS_DAVIS_PROBLEMS = /fetch dt\.davis\.problems/;
 
 function rewrite(q: string): string | null {
+  if (READS_DAVIS_PROBLEMS.test(q)) return null; // excluded: classic/Smartscape types partition problems differently
   if (STATEMENTS[q]) return STATEMENTS[q];
   if (UNTOUCHED.test(q)) return q;
   if (q.includes("fetch dt.entity.")) return null; // classic table with no mapping
